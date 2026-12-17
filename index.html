@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Routines - Actividad de Inglés para Primaria</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente amigable y legible para niños de Primaria -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Estilo base y tipografía */
+        body {
+            font-family: 'Fredoka', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animaciones suaves para transiciones y feedback */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Efecto de botón táctil 3D ideal para tablets */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+        }
+
+        /* Lienzo de confeti en segundo plano al terminar */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-200 via-amber-100 to-emerald-200 flex flex-col items-center justify-center p-3 sm:p-6 text-slate-800 overflow-x-hidden">
+
+    <!-- Lienzo para el confeti de celebración -->
+    <canvas id="confetti-canvas" class="hidden"></canvas>
+
+    <!-- Contenedor principal centrado -->
+    <main class="w-full max-w-2xl bg-white/95 backdrop-blur-sm rounded-[2rem] shadow-2xl border-4 border-white overflow-hidden relative z-10">
+
+        <!-- Barra superior decorativa y control de sonido -->
+        <header class="bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 px-5 py-4 flex items-center justify-between text-white">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl" aria-hidden="true">☀️</span>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold leading-tight tracking-wide">Daily Routines</h1>
+                    <p class="text-xs sm:text-sm text-sky-100 font-medium">Inglés de Primaria</p>
+                </div>
+            </div>
+
+            <!-- Botón para activar o silenciar los efectos de sonido -->
+            <button id="sound-toggle" type="button" aria-label="Activar o desactivar sonido"
+                class="bg-white/20 hover:bg-white/30 active:scale-95 transition rounded-2xl px-3 py-2 flex items-center gap-1.5 text-sm font-semibold border border-white/30">
+                <span id="sound-icon" class="text-lg">🔊</span>
+                <span class="hidden sm:inline" id="sound-label">Sonido</span>
+            </button>
+        </header>
+
+        <!-- ==================== PANTALLA 1: BIENVENIDA ==================== -->
+        <section id="start-screen" class="p-6 sm:p-10 text-center flex flex-col items-center animate-pop">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 bg-amber-100 rounded-full flex items-center justify-center mb-5 shadow-inner border-4 border-amber-200 animate-float">
+                <span class="text-6xl sm:text-7xl" aria-hidden="true">🎒</span>
+            </div>
+
+            <h2 class="text-2xl sm:text-4xl font-bold text-indigo-700 mb-3">
+                ¡Aprende las Rutinas Diarias!
+            </h2>
+            <p class="text-base sm:text-lg text-slate-600 max-w-md mb-6 leading-relaxed">
+                Mira cada acción en <strong class="text-indigo-600">inglés</strong>, escucha cómo se pronuncia y elige su significado correcto en <strong class="text-emerald-600">español</strong>.
+            </p>
+
+            <!-- Vista previa de las 5 acciones -->
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <span class="bg-sky-100 text-sky-800 px-3 py-1.5 rounded-full text-sm font-semibold">⏰ wake up</span>
+                <span class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full text-sm font-semibold">🥣 have breakfast</span>
+                <span class="bg-rose-100 text-rose-800 px-3 py-1.5 rounded-full text-sm font-semibold">🏫 go to school</span>
+                <span class="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full text-sm font-semibold">📚 do homework</span>
+                <span class="bg-indigo-100 text-indigo-800 px-3 py-1.5 rounded-full text-sm font-semibold">🌙 go to bed</span>
+            </div>
+
+            <button id="start-btn" type="button"
+                class="btn-3d w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-white text-xl sm:text-2xl font-bold px-10 py-4 rounded-2xl border-b-[6px] border-emerald-700 shadow-lg flex items-center justify-center gap-3">
+                <span>¡Empezar a jugar!</span>
+                <span class="text-2xl" aria-hidden="true">🚀</span>
+            </button>
+        </section>
+
+        <!-- ==================== PANTALLA 2: ACTIVIDAD / PREGUNTAS ==================== -->
+        <section id="quiz-screen" class="hidden p-5 sm:p-8">
+            <!-- Barra de progreso y marcador -->
+            <div class="flex items-center justify-between gap-4 mb-5">
+                <div class="flex-1">
+                    <div class="flex justify-between text-sm font-bold text-slate-500 mb-1.5">
+                        <span id="progress-text">Pregunta 1 de 5</span>
+                        <span id="score-badge" class="text-amber-600 bg-amber-100 px-2.5 py-0.5 rounded-full">⭐ 0 puntos</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 20%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta visual de la rutina en inglés -->
+            <div id="question-card" class="bg-gradient-to-b from-sky-50 to-indigo-50 border-2 border-indigo-100 rounded-3xl p-5 sm:p-6 mb-6 text-center flex flex-col items-center">
+                <!-- Ilustración SVG dinámica -->
+                <div id="illustration-container" class="w-28 h-28 sm:w-32 sm:h-32 mb-3 flex items-center justify-center">
+                    <!-- Se inserta desde JavaScript -->
+                </div>
+
+                <p class="text-xs sm:text-sm uppercase tracking-wider font-bold text-indigo-400 mb-1">
+                    ¿Qué significa en español?
+                </p>
+
+                <!-- Palabra en inglés + botón de audio -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <h2 id="english-word" class="text-3xl sm:text-5xl font-bold text-indigo-900 tracking-tight">
+                        wake up
+                    </h2>
+                    <button id="speak-btn" type="button" title="Escuchar pronunciación en inglés"
+                        class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold px-3.5 py-2.5 rounded-2xl border-b-4 border-amber-600 flex items-center gap-1.5 text-sm sm:text-base shadow">
+                        <span class="text-xl" aria-hidden="true">🗣️</span>
+                        <span>Escuchar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cuadrícula de botones de opciones en español -->
+            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-5">
+                <!-- Botones generados dinámicamente -->
+            </div>
+
+            <!-- Caja de mensaje de retroalimentación (Correcto / Incorrecto) -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 mb-5 border-2 text-center animate-pop" role="status" aria-live="polite">
+                <p id="feedback-title" class="text-xl sm:text-2xl font-bold mb-1"></p>
+                <p id="feedback-detail" class="text-base sm:text-lg font-medium"></p>
+            </div>
+
+            <!-- Botón para pasar a la siguiente pregunta -->
+            <div id="next-container" class="hidden flex justify-center">
+                <button id="next-btn" type="button"
+                    class="btn-3d w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white text-lg sm:text-xl font-bold px-8 py-3.5 rounded-2xl border-b-[5px] border-indigo-800 shadow-lg flex items-center justify-center gap-2">
+                    <span id="next-btn-text">Siguiente pregunta</span>
+                    <span aria-hidden="true">➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== PANTALLA 3: RESULTADOS FINALES ==================== -->
+        <section id="result-screen" class="hidden p-6 sm:p-10 text-center flex flex-col items-center animate-pop">
+            <div id="result-emoji" class="text-6xl sm:text-7xl mb-3 animate-float" aria-hidden="true">🏆</div>
+
+            <h2 id="result-title" class="text-3xl sm:text-4xl font-bold text-indigo-700 mb-2">
+                ¡Actividad completada!
+            </h2>
+            <p id="result-message" class="text-base sm:text-lg text-slate-600 mb-5 max-w-md">
+                ¡Muy buen trabajo!
+            </p>
+
+            <!-- Estrellas conseguidas -->
+            <div id="stars-container" class="flex items-center justify-center gap-2 text-4xl sm:text-5xl mb-4" aria-label="Puntuación en estrellas">
+                <!-- Estrellas generadas dinámicamente -->
+            </div>
+
+            <!-- Marcador grande -->
+            <div class="bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-300 rounded-3xl px-8 py-4 mb-6 shadow-sm">
+                <p class="text-sm font-bold uppercase tracking-wider text-amber-700">Tu puntuación</p>
+                <p id="final-score" class="text-4xl sm:text-5xl font-bold text-amber-900">5 / 5</p>
+            </div>
+
+            <!-- Resumen educativo de repaso -->
+            <div class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 mb-7 text-left">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3 text-center">
+                    Repaso de las 5 rutinas diarias
+                </h3>
+                <ul id="review-list" class="space-y-2 text-sm sm:text-base">
+                    <!-- Lista de repaso generada dinámicamente -->
+                </ul>
+            </div>
+
+            <!-- Botón para repetir la actividad -->
+            <button id="restart-btn" type="button"
+                class="btn-3d w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-white text-xl sm:text-2xl font-bold px-10 py-4 rounded-2xl border-b-[6px] border-emerald-700 shadow-lg flex items-center justify-center gap-3">
+                <span aria-hidden="true">🔄</span>
+                <span>Repetir actividad</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Pie de página discreto -->
+    <footer class="mt-4 text-center text-slate-600/80 text-xs sm:text-sm font-medium">
+        Recurso interactivo de inglés · Daily Routines
+    </footer>
+
+    <script>
+        /**
+         * =====================================================================
+         * DATOS DE LA ACTIVIDAD: 5 RUTINAS DIARIAS CON ILUSTRACIONES SVG
+         * =====================================================================
+         */
+        const ROUTINES_DATA = [
+            {
+                id: 'wake-up',
+                english: 'wake up',
+                correct: 'Despertarse',
+                options: ['Despertarse', 'Desayunar', 'Irse a la cama', 'Hacer los deberes'],
+                colorClass: 'bg-amber-100',
+                svg: `
+                    <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" aria-hidden="true">
+                        <!-- Sol naciente -->
+                        <circle cx="60" cy="60" r="52" fill="#FEF3C7"/>
+                        <circle cx="60" cy="54" r="24" fill="#FBBF24"/>
+                        <g stroke="#F59E0B" stroke-width="5" stroke-linecap="round">
+                            <line x1="60" y1="16" x2="60" y2="24"/>
+                            <line x1="60" y1="84" x2="60" y2="92"/>
+                            <line x1="22" y1="54" x2="30" y2="54"/>
+                            <line x1="90" y1="54" x2="98" y2="54"/>
+                            <line x1="33" y1="27" x2="39" y2="33"/>
+                            <line x1="81" y1="75" x2="87" y2="81"/>
+                            <line x1="87" y1="27" x2="81" y2="33"/>
+                            <line x1="39" y1="75" x2="33" y2="81"/>
+                        </g>
+                        <!-- Carita feliz despertando -->
+                        <circle cx="52" cy="51" r="3" fill="#78350F"/>
+                        <circle cx="68" cy="51" r="3" fill="#78350F"/>
+                        <path d="M51 60 Q60 68 69 60" fill="none" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Despertador pequeño -->
+                        <rect x="74" y="74" width="28" height="24" rx="12" fill="#EF4444" stroke="#991B1B" stroke-width="3"/>
+                        <circle cx="88" cy="86" r="8" fill="#FFFFFF"/>
+                        <path d="M88 81 V86 H92" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'have-breakfast',
+                english: 'have breakfast',
+                correct: 'Desayunar',
+                options: ['Desayunar', 'Ir al colegio', 'Despertarse', 'Irse a la cama'],
+                colorClass: 'bg-orange-100',
+                svg: `
+                    <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" aria-hidden="true">
+                        <circle cx="60" cy="60" r="52" fill="#FFEDD5"/>
+                        <!-- Plato -->
+                        <ellipse cx="52" cy="76" rx="34" ry="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+                        <!-- Tostada con mantequilla -->
+                        <rect x="30" y="54" width="32" height="28" rx="7" fill="#D97706"/>
+                        <rect x="34" y="58" width="24" height="20" rx="4" fill="#FDE68A"/>
+                        <rect x="42" y="64" width="9" height="8" rx="2" fill="#FACC15"/>
+                        <!-- Taza de leche/zumo -->
+                        <path d="M72 48 H96 V76 C96 82 91 86 84 86 C77 86 72 82 72 76 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>
+                        <path d="M96 55 C105 55 105 71 96 71" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Vapor -->
+                        <path d="M80 41 Q83 36 80 31" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M89 41 Q92 36 89 31" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'go-to-school',
+                english: 'go to school',
+                correct: 'Ir al colegio',
+                options: ['Ir al colegio', 'Hacer los deberes', 'Desayunar', 'Irse a la cama'],
+                colorClass: 'bg-rose-100',
+                svg: `
+                    <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" aria-hidden="true">
+                        <circle cx="60" cy="60" r="52" fill="#FFE4E6"/>
+                        <!-- Edificio del colegio -->
+                        <rect x="24" y="50" width="72" height="44" rx="5" fill="#F43F5E"/>
+                        <polygon points="18,52 60,22 102,52" fill="#BE123C"/>
+                        <!-- Reloj del colegio -->
+                        <circle cx="60" cy="40" r="8" fill="#FFFFFF"/>
+                        <path d="M60 35 V40 H64" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Puerta -->
+                        <rect x="51" y="68" width="18" height="26" rx="3" fill="#FDE047"/>
+                        <circle cx="65" cy="82" r="2" fill="#92400E"/>
+                        <!-- Ventanas -->
+                        <rect x="31" y="60" width="13" height="14" rx="2" fill="#BAE6FD"/>
+                        <rect x="76" y="60" width="13" height="14" rx="2" fill="#BAE6FD"/>
+                        <!-- Bandera -->
+                        <line x1="60" y1="22" x2="60" y2="10" stroke="#78350F" stroke-width="3"/>
+                        <polygon points="60,10 75,14 60,18" fill="#38BDF8"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'do-homework',
+                english: 'do homework',
+                correct: 'Hacer los deberes',
+                options: ['Hacer los deberes', 'Despertarse', 'Ir al colegio', 'Desayunar'],
+                colorClass: 'bg-emerald-100',
+                svg: `
+                    <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" aria-hidden="true">
+                        <circle cx="60" cy="60" r="52" fill="#D1FAE5"/>
+                        <!-- Cuaderno abierto -->
+                        <rect x="24" y="34" width="66" height="54" rx="6" fill="#FFFFFF" stroke="#10B981" stroke-width="4"/>
+                        <line x1="57" y1="34" x2="57" y2="88" stroke="#A7F3D0" stroke-width="3"/>
+                        <!-- Líneas escritas -->
+                        <g stroke="#94A3B8" stroke-width="3" stroke-linecap="round">
+                            <line x1="32" y1="47" x2="50" y2="47"/>
+                            <line x1="32" y1="57" x2="50" y2="57"/>
+                            <line x1="32" y1="67" x2="46" y2="67"/>
+                            <line x1="64" y1="47" x2="82" y2="47"/>
+                            <line x1="64" y1="57" x2="82" y2="57"/>
+                            <line x1="64" y1="67" x2="77" y2="67"/>
+                        </g>
+                        <!-- Lápiz amarillo -->
+                        <g transform="translate(76, 52) rotate(35)">
+                            <rect x="0" y="0" width="12" height="34" rx="2" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+                            <polygon points="0,34 12,34 6,44" fill="#FDE68A"/>
+                            <polygon points="4,40 8,40 6,44" fill="#1E293B"/>
+                            <rect x="0" y="-6" width="12" height="7" rx="2" fill="#FB7185"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                id: 'go-to-bed',
+                english: 'go to bed',
+                correct: 'Irse a la cama',
+                options: ['Irse a la cama', 'Despertarse', 'Hacer los deberes', 'Ir al colegio'],
+                colorClass: 'bg-indigo-100',
+                svg: `
+                    <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" aria-hidden="true">
+                        <circle cx="60" cy="60" r="52" fill="#312E81"/>
+                        <!-- Luna creciente -->
+                        <path d="M78 24 A16 16 0 1 0 96 42 A12 12 0 1 1 78 24 Z" fill="#FDE047"/>
+                        <!-- Estrellitas -->
+                        <circle cx="36" cy="30" r="2.5" fill="#FEF08A"/>
+                        <circle cx="52" cy="24" r="2" fill="#FEF08A"/>
+                        <circle cx="28" cy="46" r="2" fill="#FEF08A"/>
+                        <!-- Cama acogedora -->
+                        <rect x="22" y="66" width="76" height="22" rx="6" fill="#6366F1"/>
+                        <!-- Cabecero y pies -->
+                        <rect x="20" y="54" width="8" height="40" rx="3" fill="#A5B4FC"/>
+                        <rect x="92" y="64" width="8" height="30" rx="3" fill="#A5B4FC"/>
+                        <!-- Almohada -->
+                        <rect x="29" y="58" width="20" height="11" rx="5" fill="#FFFFFF"/>
+                        <!-- Manta -->
+                        <rect x="46" y="62" width="46" height="22" rx="5" fill="#38BDF8"/>
+                    </svg>
+                `
+            }
+        ];
+
+        // Paleta de colores alegres para los 4 botones de opciones
+        const OPTION_STYLES = [
+            'bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-300 border-b-sky-400',
+            'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 border-b-amber-400',
+            'bg-purple-50 hover:bg-purple-100 text-purple-900 border-purple-300 border-b-purple-400',
+            'bg-pink-50 hover:bg-pink-100 text-pink-900 border-pink-300 border-b-pink-400'
+        ];
+
+        /**
+         * =====================================================================
+         * ESTADO DE LA APLICACIÓN
+         * =====================================================================
+         */
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // Referencias a elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnText = document.getElementById('next-btn-text');
+        const nextContainer = document.getElementById('next-container');
+        const restartBtn = document.getElementById('restart-btn');
+        const speakBtn = document.getElementById('speak-btn');
+        const soundToggle = document.getElementById('sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreBadge = document.getElementById('score-badge');
+        const illustrationContainer = document.getElementById('illustration-container');
+        const englishWordEl = document.getElementById('english-word');
+        const optionsGrid = document.getElementById('options-grid');
+
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackDetail = document.getElementById('feedback-detail');
+
+        const resultEmoji = document.getElementById('result-emoji');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const starsContainer = document.getElementById('stars-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const reviewList = document.getElementById('review-list');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+
+        /**
+         * =====================================================================
+         * UTILIDADES DE AUDIO Y PRONUNCIACIÓN (SIN ARCHIVOS EXTERNOS)
+         * =====================================================================
+         */
+
+        // Inicializa Web Audio API tras interacción del usuario
+        function initAudioContext() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (error) {
+                console.warn('Web Audio no disponible:', error);
+            }
+        }
+
+        // Genera sonidos alegres para acierto, error o victoria
+        function playSoundEffect(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    // Acorde ascendente alegre
+                    playTone(523.25, now, 0.12, 'sine', 0.15);       // Do5
+                    playTone(659.25, now + 0.09, 0.14, 'sine', 0.15); // Mi5
+                    playTone(783.99, now + 0.18, 0.25, 'sine', 0.18); // Sol5
+                } else if (type === 'wrong') {
+                    // Tono suave descendente
+                    playTone(300, now, 0.16, 'triangle', 0.15);
+                    playTone(230, now + 0.14, 0.24, 'triangle', 0.15);
+                } else if (type === 'finish') {
+                    // Pequeña fanfarria de victoria
+                    playTone(523.25, now, 0.12, 'sine', 0.15);
+                    playTone(659.25, now + 0.12, 0.12, 'sine', 0.15);
+                    playTone(783.99, now + 0.24, 0.12, 'sine', 0.15);
+                    playTone(1046.5, now + 0.36, 0.35, 'sine', 0.2);
+                }
+            } catch (error) {
+                console.warn('Error al reproducir efecto de sonido:', error);
+            }
+        }
+
+        function playTone(freq, startTime, duration, waveType, volume) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = waveType;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.02);
+        }
+
+        // Pronuncia la expresión en inglés usando la API de síntesis de voz del navegador
+        function speakEnglishWord(text) {
+            try {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-GB';
+                utterance.rate = 0.88; // Un poco más pausado para alumnos de Primaria
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            } catch (error) {
+                console.warn('Síntesis de voz no disponible:', error);
+            }
+        }
+
+        /**
+         * =====================================================================
+         * LÓGICA DEL JUEGO
+         * =====================================================================
+         */
+
+        // Algoritmo Fisher-Yates para mezclar listas
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Inicia o reinicia la actividad
+        function startActivity() {
+            initAudioContext();
+            stopConfetti();
+
+            // Mezclamos el orden de las 5 rutinas para que repetir sea más divertido
+            currentQuestions = shuffleArray(ROUTINES_DATA);
+            currentIndex = 0;
+            score = 0;
+            isAnswered = false;
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        // Muestra la pregunta actual en pantalla
+        function renderQuestion() {
+            isAnswered = false;
+            const item = currentQuestions[currentIndex];
+            const total = currentQuestions.length;
+
+            // Actualizar cabecera de progreso
+            progressText.textContent = `Pregunta ${currentIndex + 1} de ${total}`;
+            scoreBadge.textContent = `⭐ ${score} ${score === 1 ? 'punto' : 'puntos'}`;
+            progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+            // Mostrar ilustración y palabra en inglés
+            illustrationContainer.innerHTML = item.svg;
+            illustrationContainer.classList.remove('animate-pop');
+            void illustrationContainer.offsetWidth; // Reiniciar animación
+            illustrationContainer.classList.add('animate-pop');
+
+            englishWordEl.textContent = item.english;
+
+            // Ocultar feedback y botón siguiente
+            feedbackBox.classList.add('hidden');
+            nextContainer.classList.add('hidden');
+
+            // Mezclar opciones y crear botones grandes
+            const shuffledOptions = shuffleArray(item.options);
+            optionsGrid.innerHTML = '';
+
+            shuffledOptions.forEach((optionText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.option = optionText;
+                btn.className = `btn-3d w-full text-left sm:text-center p-4 sm:p-5 rounded-2xl border-2 border-b-[5px] text-lg sm:text-xl font-bold shadow-sm flex items-center justify-between sm:justify-center gap-3 cursor-pointer ${OPTION_STYLES[idx % OPTION_STYLES.length]}`;
+
+                btn.innerHTML = `
+                    <span>${optionText}</span>
+                    <span class="status-icon text-2xl hidden" aria-hidden="true"></span>
+                `;
+
+                btn.addEventListener('click', () => handleAnswer(optionText, btn));
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        // Comprueba la respuesta seleccionada por el alumno
+        function handleAnswer(selectedOption, clickedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentItem = currentQuestions[currentIndex];
+            const isCorrect = selectedOption === currentItem.correct;
+            const allButtons = optionsGrid.querySelectorAll('button');
+
+            // Deshabilitar todos los botones y marcar la respuesta correcta
+            allButtons.forEach((btn) => {
+                btn.disabled = true;
+                btn.classList.remove('cursor-pointer');
+                const iconSpan = btn.querySelector('.status-icon');
+
+                if (btn.dataset.option === currentItem.correct) {
+                    // Resaltar siempre la respuesta correcta en verde para reforzar el aprendizaje
+                    btn.className = 'w-full text-left sm:text-center p-4 sm:p-5 rounded-2xl border-2 border-b-[5px] text-lg sm:text-xl font-bold shadow-md flex items-center justify-between sm:justify-center gap-3 bg-emerald-500 text-white border-emerald-600 border-b-emerald-700 transition-all';
+                    iconSpan.textContent = '✅';
+                    iconSpan.classList.remove('hidden');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    // Marcar la opción incorrecta elegida en rojo suave
+                    btn.className = 'w-full text-left sm:text-center p-4 sm:p-5 rounded-2xl border-2 border-b-[5px] text-lg sm:text-xl font-bold shadow-sm flex items-center justify-between sm:justify-center gap-3 bg-rose-500 text-white border-rose-600 border-b-rose-700 animate-shake';
+                    iconSpan.textContent = '❌';
+                    iconSpan.classList.remove('hidden');
+                } else {
+                    // Atenuar el resto de opciones no elegidas
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Mostrar mensaje de retroalimentación y actualizar marcador
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'bg-rose-50', 'border-rose-300', 'text-rose-800');
+
+            if (isCorrect) {
+                score++;
+                scoreBadge.textContent = `⭐ ${score} ${score === 1 ? 'punto' : 'puntos'}`;
+                playSoundEffect('correct');
+
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+                feedbackTitle.textContent = '¡Genial! ¡Has acertado! 🎉';
+                feedbackDetail.innerHTML = `<strong>"${currentItem.english}"</strong> significa <strong>${currentItem.correct}</strong>.`;
+            } else {
+                playSoundEffect('wrong');
+
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800');
+                feedbackTitle.textContent = '¡Casi! No pasa nada 💪';
+                feedbackDetail.innerHTML = `<strong>"${currentItem.english}"</strong> significa <strong>${currentItem.correct}</strong>.`;
+            }
+
+            // Configurar el texto del botón para continuar
+            if (currentIndex === currentQuestions.length - 1) {
+                nextBtnText.textContent = 'Ver mi puntuación 🏆';
+            } else {
+                nextBtnText.textContent = 'Siguiente pregunta';
+            }
+
+            nextContainer.classList.remove('hidden');
+        }
+
+        // Avanza a la siguiente pregunta o muestra la pantalla final
+        function goToNextStep() {
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Muestra la pantalla final con puntuación, estrellas y repaso
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const total = currentQuestions.length;
+            finalScoreEl.textContent = `${score} / ${total}`;
+
+            // Mensajes personalizados según el resultado
+            if (score === total) {
+                resultEmoji.textContent = '🏆';
+                resultTitle.textContent = '¡Excelente! ¡Pleno total!';
+                resultMessage.textContent = '¡Conoces todas las rutinas diarias en inglés! Eres un campeón o una campeona.';
+                playSoundEffect('finish');
+                startConfetti();
+            } else if (score >= 3) {
+                resultEmoji.textContent = '🌟';
+                resultTitle.textContent = '¡Muy bien hecho!';
+                resultMessage.textContent = 'Has acertado casi todas. ¡Si practicas una vez más lograrás el 5 de 5!';
+                playSoundEffect('finish');
+                startConfetti();
+            } else {
+                resultEmoji.textContent = '👏';
+                resultTitle.textContent = '¡Buen intento!';
+                resultMessage.textContent = 'Repasa las palabras aquí abajo e inténtalo de nuevo. ¡Cada vez te saldrá mejor!';
+            }
+
+            // Renderizar 5 estrellas (doradas por acierto, grises por fallo)
+            starsContainer.innerHTML = '';
+            for (let i = 0; i < total; i++) {
+                const star = document.createElement('span');
+                star.textContent = i < score ? '⭐' : '☆';
+                star.className = i < score ? 'drop-shadow-sm scale-110 transition-transform' : 'text-slate-300';
+                starsContainer.appendChild(star);
+            }
+
+            // Renderizar tabla de repaso ordenada
+            reviewList.innerHTML = '';
+            ROUTINES_DATA.forEach((item) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm';
+                li.innerHTML = `
+                    <span class="font-bold text-indigo-700">${item.english}</span>
+                    <span class="text-slate-400 mx-2">➔</span>
+                    <span class="font-semibold text-emerald-700">${item.correct}</span>
+                `;
+                reviewList.appendChild(li);
+            });
+        }
+
+        /**
+         * =====================================================================
+         * ANIMACIÓN LIGERA DE CONFETI EN CANVAS
+         * =====================================================================
+         */
+        let confettiAnimationId = null;
+        let confettiParticles = [];
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function startConfetti() {
+            resizeConfettiCanvas();
+            confettiCanvas.classList.remove('hidden');
+            const ctx = confettiCanvas.getContext('2d');
+            const colors = ['#38BDF8', '#FBBF24', '#34D399', '#F472B6', '#A78BFA', '#FB7185'];
+
+            confettiParticles = Array.from({ length: 80 }, () => ({
+                x: Math.random() * confettiCanvas.width,
+                y: Math.random() * -confettiCanvas.height,
+                size: Math.random() * 8 + 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 3 + 2,
+                speedX: (Math.random() - 0.5) * 2.5,
+                rotation: Math.random() * 360,
+                rotationSpeed: (Math.random() - 0.5) * 8
+            }));
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiParticles.forEach((p) => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.y > confettiCanvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * confettiCanvas.width;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+
+                confettiAnimationId = requestAnimationFrame(animateConfetti);
+            }
+
+            animateConfetti();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimationId) {
+                cancelAnimationFrame(confettiAnimationId);
+                confettiAnimationId = null;
+            }
+            confettiCanvas.classList.add('hidden');
+        }
+
+        /**
+         * =====================================================================
+         * EVENTOS DE INTERACCIÓN
+         * =====================================================================
+         */
+        startBtn.addEventListener('click', startActivity);
+        nextBtn.addEventListener('click', goToNextStep);
+        restartBtn.addEventListener('click', startActivity);
+
+        speakBtn.addEventListener('click', () => {
+            const currentItem = currentQuestions[currentIndex];
+            if (currentItem) {
+                speakEnglishWord(currentItem.english);
+            }
+        });
+
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        window.addEventListener('resize', () => {
+            if (!confettiCanvas.classList.contains('hidden')) {
+                resizeConfettiCanvas();
+            }
+        });
+    </script>
+</body>
+</html>
